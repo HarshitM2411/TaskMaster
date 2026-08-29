@@ -158,7 +158,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 7 — Task Model & CRUD (Scoped to a Team)
-**Status:** Not started
+**Status:** Done — verified: create/list/get/update(status)/delete all work; team-member-only access enforced on both nested (`/teams/:teamId/tasks`) and flat (`/tasks/:taskId`) routes; outsider gets 403; invalid enum and malformed ObjectId now correctly return 400 (fixed `errorHandler` — see `revision.md` §10).
 
 **Goal:** Full create/read/update/delete for tasks, always within the context of a team.
 
