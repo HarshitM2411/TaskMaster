@@ -166,4 +166,15 @@ Symptom this caused: after fixing the `MONGO_URI`, requests kept behaving as if 
 
 ---
 
+## 10. `errorHandler` must recognize Mongoose's own error types, not just `AppError`
+
+Our own `AppError` carries `statusCode`, but errors thrown by **Mongoose itself** (not by us) don't — so they fell through to the `500` default, incorrectly treating bad client input as a server crash:
+- **`ValidationError`** (`err.name === 'ValidationError'`) — e.g. sending an invalid enum value like `status: "bogus"` when the schema only allows `open`/`in-progress`/`completed`. This is a client mistake → should be `400`, not `500`.
+- **`CastError`** (`err.name === 'CastError'`) — e.g. passing a malformed value where Mongoose expected an `ObjectId` (like `/api/tasks/not-a-valid-id`). Also a client mistake → `400`.
+- **Duplicate key error** (`err.code === 11000`) — a MongoDB-level unique index violation. Also effectively a client mistake (they tried to create something that already exists) → `400`.
+
+**Fix:** `errorHandler` now checks `err.name`/`err.code` for these specific Mongoose/MongoDB error shapes and maps them to `400` before falling back to the generic `err.statusCode || 500` logic. This is the same principle as `AppError` (carry the right status code to the response layer) applied to errors we didn't create ourselves.
+
+---
+
 *(This file will keep growing as we cover more concepts in later phases — filtering/sorting query building, authorization middleware design, file upload handling, validation schemas, etc.)*
