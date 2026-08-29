@@ -111,7 +111,7 @@ The user (developer) writes the core implementation code by hand, guided step-by
 |---|---|---|
 | 0 | Prerequisites: Node.js/npm verified, MongoDB Atlas cluster setup | In progress |
 | 1 | Project init: `npm init`, TypeScript config, folder structure, git, `.gitignore`, env vars | **Done** |
-| 2 | Express server bootstrap + health-check route | Pending |
+| 2 | Express server bootstrap + health-check route | **Done** |
 | 3 | MongoDB connection setup (Mongoose) | Pending |
 | 4 | User model + Auth: register, login, password hashing, JWT, profile, logout | Pending |
 | 5 | Auth middleware (protect routes, attach current user) | Pending |
