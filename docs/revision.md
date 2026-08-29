@@ -1,0 +1,151 @@
+# TaskMaster — Revision Notes
+
+A running log of concepts explained during implementation, for quick revision. Organized by topic, roughly in the order we encountered them. New concepts get appended as we build further phases.
+
+---
+
+## 1. Express middleware & `next()` — when to call it, when not to
+
+**Core rule:** `next()` hands control to the *next* middleware in the chain, but only makes sense when there's still work left to do on the request. Once a response has been sent (`res.json()`/`res.send()`/`res.end()`), the request-response cycle is over — there's nothing left to hand off.
+
+- Calling `next()` **after** already sending a response is actively harmful — Express will try to run another handler, and if that handler also tries to respond, you get: `Error: Cannot set headers after they are sent to the client`.
+- **Middleware that doesn't respond itself** (e.g. `authenticate` — just verifies a token and attaches `req.user`) → calls `next()` to pass control forward.
+- **Middleware/handler that *does* respond** (`notFound`, `errorHandler`, any controller) → does **not** call `next()` — the cycle is already complete.
+
+Applied to our code:
+- `notFound` responds directly with a 404 JSON — nothing downstream needs this request.
+- `errorHandler` is deliberately the *last* middleware — the final destination for every error. Nothing is registered after it.
+
+**How Express recognizes error-handling middleware specifically:** by counting its parameters. A middleware function with exactly **4 parameters** `(err, req, res, next)` is treated by Express as an error handler. Calling `next(someError)` anywhere in the app makes Express skip all normal middleware/routes and jump straight to the next 4-parameter middleware it finds.
+
+*(Possible future refinement, not yet done: `notFound` could instead call `next(new AppError('Not found', 404))` and let `errorHandler` be the *only* place in the app that ever sends an error response, for perfect consistency. Skipped for now since `AppError` didn't exist yet when `notFound` was built.)*
+
+---
+
+## 2. What Helmet does
+
+`helmet()` is a middleware that sets a batch of security-related HTTP response headers on every response. It doesn't add functionality — it nudges clients/browsers toward safer defaults. Key headers it sets:
+
+- `X-Content-Type-Options: nosniff` — stops MIME-sniffing (browser guessing content type).
+- `X-Frame-Options: SAMEORIGIN` — prevents embedding your site in another site's `<iframe>` (clickjacking protection).
+- Removes `X-Powered-By: Express` — hides framework fingerprint from casual recon.
+- `Strict-Transport-Security` — tells browsers to only use HTTPS after the first secure connection.
+- Plus `Content-Security-Policy`, `Referrer-Policy`, etc. with sane defaults.
+
+For a pure JSON API (no server-rendered HTML), this is essentially free hardening — no configuration burden, no trade-offs. One line: `app.use(helmet())`.
+
+---
+
+## 3. `AppError` — why we need a custom error class
+
+A plain JS `Error` only has `message` + `stack` — **no concept of an HTTP status code.** But services need to tell the response layer *which* status code an error should produce (401 for bad credentials, 400 for duplicate email, 404 for not found, 500 for a genuine bug).
+
+**Without `AppError`**, the controller/error-handler would have to guess the right status code after the fact — usually via fragile string-matching on `err.message`. That logic would have to be repeated (or centralized clumsily) everywhere.
+
+**With `AppError`**, the status code travels *with* the error, attached exactly where we know what went wrong:
+```typescript
+throw new AppError('Invalid email or password', 401);
+```
+The centralized `errorHandler` just reads `err.statusCode` off whatever it catches — defaulting to `500` if that property doesn't exist (which correctly signals "an unexpected bug," not a deliberate business-rule rejection).
+
+```typescript
+export class AppError extends Error {
+  statusCode: number;
+  isOperational: boolean;
+
+  constructor(message: string, statusCode: number) {
+    super(message);              // sets `this.message` (inherited from Error)
+    this.statusCode = statusCode; // our custom addition — carries the intended HTTP status
+    this.isOperational = true;    // marks this as an "expected" error (vs. a genuine bug) — used later in Phase 12
+    Object.setPrototypeOf(this, AppError.prototype); // fixes `instanceof AppError` checks after compilation
+  }
+}
+```
+
+**Is it necessary?** You could invent some other mechanism, but you need *some* way to carry "this error → this HTTP status" from the service layer to the response. `AppError` is the simplest, standard way. Skipping it means reinventing this logic ad hoc in every controller — strictly worse.
+
+---
+
+## 4. `asyncHandler` — why we wrap controllers in it
+
+**The historical problem (Express 4 and earlier):** if an `async` function threw or returned a rejected Promise, Express did **not** catch it automatically — the error would crash the process or just hang the request with no response, unless every controller manually did:
+```typescript
+export const loginHandler = async (req, res, next) => {
+  try {
+    const result = await authService.login(req.body);
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    next(err); // manual forwarding, repeated everywhere
+  }
+};
+```
+`asyncHandler` wraps this once so every controller doesn't need its own try/catch:
+```typescript
+export function asyncHandler(fn: RequestHandler): RequestHandler {
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+}
+```
+
+**The Express 5 twist:** we're on Express 5.2.1, which **automatically** forwards rejected promises from registered async route handlers/middleware to `next(err)` — natively, no wrapper needed. So technically, `asyncHandler` is **redundant** for our specific Express version.
+
+We're keeping it anyway because:
+- It's **explicit** — readable proof that error-forwarding happens, rather than relying on an Express-version-specific implicit behavior.
+- It's **portable** — works the same regardless of Express version, or if reused outside a directly-registered handler context.
+- It's **free** — one extra function call per file, no real cost, and removing it now would just be wasted time touching every file with zero functional benefit.
+
+---
+
+## 5. The full error "wiring" — from `throw` to HTTP response
+
+Traced step by step using our real `login()` example (throwing `AppError('Invalid email or password', 401)` on a bad password):
+
+1. **Throw site (`auth.service.ts`)**: `throw new AppError(...)` inside the `async login()` function. Because the function is `async`, this throw turns into **a rejected Promise** returned by `login()`, carrying the `AppError` object as the rejection reason.
+
+2. **Inside the `AppError` constructor**: `super(message)` sets `this.message`; we add `this.statusCode = 401`. The object now carries both pieces of info together.
+
+3. **The rejection bubbles up through `await` (`auth.controller.ts`)**: `await authService.login(req.body)` inside `loginHandler` re-throws that same object. Since `loginHandler` is also `async`, its own returned promise now rejects too, with the exact same `AppError` instance — untouched.
+
+4. **`asyncHandler` catches it**: `Promise.resolve(fn(req,res,next)).catch(next)` — calling `fn` (our `loginHandler`) returns the rejected promise from step 3; `.catch(next)` catches it and calls `next(theAppErrorObject)`.
+
+5. **Express sees `next(err)` called with a truthy argument** → switches from "find the next normal middleware" to "find the next 4-parameter (error-handling) middleware," skipping everything else.
+
+6. **Express finds `errorHandler`** (registered last via `app.use(errorHandler)`) and invokes it with the *same* `AppError` object as `err`.
+
+7. **`errorHandler` reads the properties off it**: `err.statusCode` → `401` (set in step 2), `err.message` → `'Invalid email or password'` (set via `super()` in step 2). Sends `res.status(401).json({ success: false, message })`.
+
+**One-sentence summary:** `AppError` is a data container (message + statusCode) created where we know what went wrong; `asyncHandler` is the transport that catches a rejection and hands the container to Express via `next(err)`; Express's 4-parameter arity check routes it to `errorHandler`; `errorHandler` is the single place that unwraps the container into an actual HTTP response. The same object travels the whole trip, unmodified.
+
+---
+
+## 6. Password security details (User model)
+
+- **`select: false`** on the `password` schema field means Mongoose never returns it on normal queries (`User.findOne(...)`) — you must explicitly opt in with `.select('+password')`, which we only do inside `login()` where we actually need to compare it.
+- **`toJSON` transform** strips `password` from anything ever serialized to JSON, as a second layer of protection on top of `select: false` — belt and suspenders.
+- **The `pre('save')` hook only re-hashes if `this.isModified('password')`** — otherwise, updating a user's `name` would accidentally re-hash the *already-hashed* password, corrupting it.
+- **`authenticate` middleware re-fetches the user from the DB on every request** (via `User.findById(payload.userId)`) rather than trusting the JWT payload alone — so a user deleted after their token was issued gets correctly rejected on their next request, instead of being treated as still valid.
+
+---
+
+## 7. Mongoose 9.x dropped callback-style `pre()` hooks
+
+Older Mongoose docs/tutorials show:
+```typescript
+userSchema.pre('save', async function (next) {
+  if (!this.isModified('password')) return next();
+  ...
+  next();
+});
+```
+On Mongoose 9.9.4 this throws `next is not a function` at runtime — Mongoose no longer injects a callback into hook functions. The fix is the modern, callback-free style: just make the function `async` and don't declare/call `next` at all — returning (or the promise resolving) is what signals completion:
+```typescript
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
+  ...
+});
+```
+
+---
+
+*(This file will keep growing as we cover more concepts in later phases — filtering/sorting query building, authorization middleware design, file upload handling, validation schemas, etc.)*

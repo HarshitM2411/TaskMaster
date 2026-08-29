@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import routes from "./routes";
 import { notFound } from "./middleware/notFound";
 import { errorHandler } from "./middleware/errorHandler";
 
@@ -13,6 +14,8 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
     res.status(200).json({ status: "ok" });
 });
+
+app.use("/api", routes);
 
 app.use(notFound);
 app.use(errorHandler);

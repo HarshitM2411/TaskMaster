@@ -14,6 +14,7 @@ Source requirements: `ProblemStatement.md`
 See also:
 - `architecture.md` — detailed system architecture, folder structure, data model, and request-flow design.
 - `implementation-plan.md` — full phase-by-phase implementation checklist with steps, concepts, and verification criteria for each phase.
+- `revision.md` — running log of concepts explained during implementation, organized by topic, for quick revision later.
 
 ---
 
@@ -34,7 +35,9 @@ See also:
 Build all **core features** end-to-end first. Optional extensions (real-time notifications, AI-generated task descriptions) are tackled only after the core system is complete and working.
 
 ### Working method
-The user (developer) writes the core implementation code by hand, guided step-by-step with detailed explanations (concepts + rationale). **Deadline adjustment:** for repetitive/mechanical boilerplate (env config loaders, schema field declarations, router wiring, multer config, error class skeletons), the assistant may provide exact code to paste, briefly explained. Core/tricky logic (auth, authorization rules, dynamic query building, business rules) is still written by the user with full guidance.
+**Updated (Phase 4, ~8:41 PM Aug 29) given time pressure:** the assistant now writes files directly rather than the user pasting each one, while still explaining every concept in depth. The user reviews/reads each file to understand it. Every change is still verified by running the server and testing endpoints before moving on.
+
+**Optional phases 14/15 reinstated** (at user's request) but sequenced *after* all core phases (4-13) are fully complete and verified — core functionality takes priority if time runs short.
 
 ### Deadline
 **Submission due:** Sunday, Aug 30, 2026, 11:30 PM. Available working budget: ~10-14 hours.
@@ -113,8 +116,8 @@ The user (developer) writes the core implementation code by hand, guided step-by
 | 1 | Project init: `npm init`, TypeScript config, folder structure, git, `.gitignore`, env vars | **Done** |
 | 2 | Express server bootstrap + health-check route | **Done** |
 | 3 | MongoDB connection setup (Mongoose) | **Done** |
-| 4 | User model + Auth: register, login, password hashing, JWT, profile, logout | Pending |
-| 5 | Auth middleware (protect routes, attach current user) | Pending |
+| 4 | User model + Auth: register, login, password hashing, JWT, profile, logout | **Done** |
+| 5 | Auth middleware (protect routes, attach current user) | **Done** |
 | 6 | Team model: create/join team, membership | Pending |
 | 7 | Task model + CRUD endpoints (scoped to a team) | Pending |
 | 8 | Task filtering, sorting, searching | Pending |
@@ -123,8 +126,8 @@ The user (developer) writes the core implementation code by hand, guided step-by
 | 11 | Attachments on tasks (file upload handling) | Pending |
 | 12 | Validation (folded into each phase above) & error-handling middleware | Pending |
 | 13 | Manual API testing setup (Postman/Thunder Client collection) | Pending |
-| 14 (optional) | Real-time notifications (WebSockets/SSE) | **Cut — deadline** |
-| 15 (optional) | AI-generated task descriptions | **Cut — deadline** |
+| 14 (optional) | Real-time notifications (WebSockets/SSE) | Deferred — after core phases 4-13 |
+| 15 (optional) | AI-generated task descriptions | Deferred — after core phases 4-13 |
 
 > **Note:** Order corrected from the original draft — Team/membership must exist before Task, since every Task is created within a Team (`team` is a required reference on the Task model, and task creation routes are nested under `/api/teams/:teamId/tasks`). See `implementation-plan.md` for the fully detailed, step-by-step breakdown of each phase.
 
