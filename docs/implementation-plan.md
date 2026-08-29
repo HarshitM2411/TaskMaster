@@ -199,7 +199,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 9 — Task Assignment Within Teams
-**Status:** Not started
+**Status:** Done — verified: assigning to a valid team member succeeds, assigning to an outsider correctly returns 400, `GET /api/users/me/tasks` correctly returns tasks assigned to the current user.
 
 **Goal:** A task can be assigned to a specific team member, with validation that the assignee actually belongs to the task's team.
 
