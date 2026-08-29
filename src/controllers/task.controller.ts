@@ -8,8 +8,18 @@ export const createTaskHandler = asyncHandler(async (req: Request, res: Response
 });
 
 export const listTeamTasksHandler = asyncHandler(async (req: Request, res: Response) => {
-  const tasks = await taskService.listTasksForTeam(req.params.teamId);
-  res.status(200).json({ success: true, data: { tasks } });
+  const { status, search, sortBy, order, page, limit } = req.query;
+
+  const result = await taskService.listTasksForTeam(req.params.teamId, {
+    status: status as string | undefined,
+    search: search as string | undefined,
+    sortBy: sortBy as string | undefined,
+    order: order as 'asc' | 'desc' | undefined,
+    page: page ? parseInt(page as string, 10) : undefined,
+    limit: limit ? parseInt(limit as string, 10) : undefined,
+  });
+
+  res.status(200).json({ success: true, data: result });
 });
 
 export const getTaskHandler = asyncHandler(async (req: Request, res: Response) => {

@@ -32,8 +32,48 @@ export async function getTaskById(taskId: string) {
   return task;
 }
 
-export async function listTasksForTeam(teamId: string) {
-  return Task.find({ team: teamId }).sort({ createdAt: -1 });
+interface ListTasksOptions {
+  status?: string;
+  search?: string;
+  sortBy?: string;
+  order?: 'asc' | 'desc';
+  page?: number;
+  limit?: number;
+}
+
+const ALLOWED_SORT_FIELDS = ['createdAt', 'updatedAt', 'dueDate', 'title', 'status'];
+
+export async function listTasksForTeam(teamId: string, options: ListTasksOptions = {}) {
+  const query: Record<string, unknown> = { team: teamId };
+
+  if (options.status) {
+    query.status = options.status;
+  }
+
+  if (options.search) {
+    // Escape regex special characters so user input can't break the pattern or cause unexpected matches
+    const escaped = options.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escaped, 'i');
+    query.$or = [{ title: regex }, { description: regex }];
+  }
+
+  // Whitelist sortBy so users can't sort by arbitrary/internal fields
+  const sortField = options.sortBy && ALLOWED_SORT_FIELDS.includes(options.sortBy) ? options.sortBy : 'createdAt';
+  const sortOrder: 1 | -1 = options.order === 'asc' ? 1 : -1;
+
+  const page = options.page && options.page > 0 ? options.page : 1;
+  const limit = options.limit && options.limit > 0 ? options.limit : 20;
+  const skip = (page - 1) * limit;
+
+  const [tasks, total] = await Promise.all([
+    Task.find(query)
+      .sort({ [sortField]: sortOrder })
+      .skip(skip)
+      .limit(limit),
+    Task.countDocuments(query),
+  ]);
+
+  return { tasks, total, page, limit, totalPages: Math.ceil(total / limit) };
 }
 
 export async function updateTask(taskId: string, updates: UpdateTaskInput) {

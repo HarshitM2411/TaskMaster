@@ -120,7 +120,7 @@ Build all **core features** end-to-end first. Optional extensions (real-time not
 | 5 | Auth middleware (protect routes, attach current user) | **Done** |
 | 6 | Team model: create/join team, membership | **Done** |
 | 7 | Task model + CRUD endpoints (scoped to a team) | **Done** |
-| 8 | Task filtering, sorting, searching | Pending |
+| 8 | Task filtering, sorting, searching | **Done** |
 | 9 | Task assignment within teams | Pending |
 | 10 | Comments on tasks | Pending |
 | 11 | Attachments on tasks (file upload handling) | Pending |
