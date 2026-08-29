@@ -262,7 +262,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 12 — Centralized Validation & Error-Handling Hardening
-**Status:** Not started
+**Status:** Done — Zod schemas added for register/login, profile update, team create/add-member, task create/update, comment create. Generic `validate(schema)` middleware wired into each route. Verified: invalid email format and missing required fields both return 400 with field-level `errors` array; valid requests pass through with cleaned/coerced `req.body`.
 
 **Goal:** Every route validates its input via a shared mechanism, and error responses are fully consistent across the whole API.
 

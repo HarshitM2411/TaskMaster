@@ -29,5 +29,6 @@ export function errorHandler(
   res.status(statusCode).json({
     success: false,
     message,
+    ...(err.errors ? { errors: err.errors } : {}),
   });
 }
