@@ -208,4 +208,41 @@ Key ideas:
 
 ---
 
-*(This file will keep growing as we cover more concepts in later phases — filtering/sorting query building, authorization middleware design, file upload handling, validation schemas, etc.)*
+## 12. Real-time notifications with Socket.IO — auth, rooms, and hooking into the service layer
+
+**The core idea:** REST is request/response — the server can't "push" anything to a client unless the client asks. WebSockets (via `socket.io`) keep a persistent connection open so the server can push events whenever it wants, e.g. "you were just assigned a task."
+
+**Sharing one port with Express.** `app.listen()` is shorthand for `http.createServer(app).listen()`. We made that explicit in `server.ts` so Socket.IO could attach to the *same* `http.Server` instance — meaning WebSocket traffic and normal HTTP/REST traffic both flow through port 5000, no second port needed:
+```typescript
+const httpServer = http.createServer(app);
+initSocket(httpServer); // socket.io attaches here
+httpServer.listen(env.port, ...);
+```
+
+**Authenticating a socket.** Unlike HTTP, a socket connection isn't a one-off request with headers per-call — it's authenticated *once*, at connection time, via `io.use()` (a "socket middleware", conceptually identical to Express middleware):
+```typescript
+io.use((socket, next) => {
+  const token = socket.handshake.auth?.token;
+  if (!token) return next(new Error('Authentication required'));
+  try {
+    const payload = verifyToken(token); // reuses the same JWT util from Phase 4
+    socket.data.userId = payload.userId;
+    next();
+  } catch {
+    next(new Error('Invalid or expired token'));
+  }
+});
+```
+The client passes the token once, in the `auth` option, when first connecting: `io(url, { auth: { token: jwt } })`.
+
+**Rooms — "who do I send this to?"** Socket.IO lets any socket `.join()` a named "room." We join every authenticated socket to a room named after their own `userId`. That means we can push an event to a user (even if they have multiple tabs/devices open, each with its own socket) with one line, without tracking individual socket ids ourselves:
+```typescript
+socket.join(userId);          // on connect
+io.to(userId).emit(event, payload); // from anywhere else in the app
+```
+
+**Hooking into the service layer, not the controller.** The notification fires from inside `task.service.ts`'s `updateTask()`, right after `task.save()` succeeds — not from the controller. This keeps the controller (HTTP concerns) and route unaware that real-time even exists; the service layer is the single place that "knows" a task was actually, successfully assigned, so it's the right place to trigger a side effect like this.
+
+---
+
+*(This file will keep growing as we cover more concepts in later phases — AI integration, etc.)*
