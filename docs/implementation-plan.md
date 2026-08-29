@@ -90,7 +90,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 4 — User Model & Core Auth (Register / Login / Profile / Logout)
-**Status:** Not started
+**Status:** Done (combined with Phase 5 in one implementation pass) — verified: register (201, no password leaked), login (200), login with wrong password (401), profile without token (401), profile with valid token (200). Fixed a Mongoose 9.x issue along the way — see `revision.md` §7.
 
 **Goal:** Users can register, log in, view/update their profile, and log out. Passwords are hashed; JWTs are issued.
 
@@ -116,7 +116,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 5 — Auth Middleware (Protecting Routes)
-**Status:** Not started
+**Status:** Done (built together with Phase 4, since profile routes are meaningless without knowing "who is me" — see note above)
 
 **Goal:** Certain routes require a valid JWT; the current user is available as `req.user` inside any protected handler.
 
