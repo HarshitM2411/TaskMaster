@@ -20,7 +20,9 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 1 — Project Initialization
-**Status:** Not started
+**Status:** Done
+
+**Deviation note:** Used `tsx` instead of `ts-node-dev` for the dev runner — `ts-node-dev`/`ts-node` isn't yet compatible with TypeScript 7's compiler API. `tsx` (esbuild-based type stripping) works cleanly. `npm run dev` → `tsx watch src/server.ts`. Installed versions: Express 5.2.1, Mongoose 9.9.4, TypeScript 7.0.2.
 
 **Goal:** A running TypeScript Node.js project skeleton with the full folder structure, but no real logic yet.
 
