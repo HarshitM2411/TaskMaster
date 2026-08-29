@@ -48,7 +48,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 2 — Express App Bootstrap
-**Status:** Not started
+**Status:** Done — verified: `/api/health` returns `{"status":"ok"}`, unmatched routes return custom 404 JSON, Helmet headers confirmed present.
 
 **Goal:** A minimal Express server that responds to a health-check request. No database yet.
 
