@@ -1,6 +1,7 @@
 import { Task } from '../models/task.model';
 import { AppError } from '../utils/AppError';
 import { getTeamById, isTeamMember } from './team.service';
+import { emitToUser } from '../realtime/socket';
 
 interface CreateTaskInput {
   title: string;
@@ -80,6 +81,7 @@ export async function listTasksForTeam(teamId: string, options: ListTasksOptions
 
 export async function updateTask(taskId: string, updates: UpdateTaskInput) {
   const task = await getTaskById(taskId);
+  const previousAssignee = task.assignee ? task.assignee.toString() : null;
 
   // Validate the assignee is actually a member of this task's team before allowing the assignment
   if (updates.assignee !== undefined && updates.assignee !== null) {
@@ -91,6 +93,15 @@ export async function updateTask(taskId: string, updates: UpdateTaskInput) {
 
   Object.assign(task, updates);
   await task.save();
+
+  const currentAssignee = task.assignee ? task.assignee.toString() : null;
+  if (currentAssignee) {
+    // Distinguish "just got assigned to you" from "a task you're already on was edited" —
+    // the frontend can show a different notification for each.
+    const event = currentAssignee !== previousAssignee ? 'task:assigned' : 'task:updated';
+    emitToUser(currentAssignee, event, { task });
+  }
+
   return task;
 }
 

@@ -303,11 +303,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 14 (Optional) — Real-Time Notifications
-**Status:** Deferred until core phases are complete
-
-**Goal:** Notify a user in real time when a task is assigned to them or updated.
-
-**Planned approach (to detail fully when we get here):** Choose WebSockets (e.g. `socket.io`) vs Server-Sent Events; hook into the existing service-layer choke points (`assignTask`, `updateTask`) to emit events after a successful DB write, without modifying controllers/routes.
+**Status:** Done — implemented with `socket.io` attached to the same HTTP server/port as Express. Sockets authenticate once at connect time via the existing JWT (`io.use()` middleware), then join a room named after their `userId`. `task.service.ts`'s `updateTask()` emits `task:assigned` (new assignee) or `task:updated` (existing assignee, other field changed) right after a successful save. Verified with `scripts/realtime-test.js` (connect as member → assign task via REST as owner → member's socket receives `task:assigned` with the task payload) and a second check confirming an unauthenticated socket connection is rejected with "Authentication required." Both passed.
 
 ---
 
