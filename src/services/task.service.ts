@@ -1,5 +1,6 @@
 import { Task } from '../models/task.model';
 import { AppError } from '../utils/AppError';
+import { getTeamById, isTeamMember } from './team.service';
 
 interface CreateTaskInput {
   title: string;
@@ -13,6 +14,7 @@ interface UpdateTaskInput {
   description?: string;
   dueDate?: string;
   status?: string;
+  assignee?: string | null;
 }
 
 export async function createTask(teamId: string, input: CreateTaskInput, creatorId: string) {
@@ -77,14 +79,23 @@ export async function listTasksForTeam(teamId: string, options: ListTasksOptions
 }
 
 export async function updateTask(taskId: string, updates: UpdateTaskInput) {
-  const task = await Task.findByIdAndUpdate(taskId, updates, {
-    new: true,
-    runValidators: true,
-  });
-  if (!task) {
-    throw new AppError('Task not found', 404);
+  const task = await getTaskById(taskId);
+
+  // Validate the assignee is actually a member of this task's team before allowing the assignment
+  if (updates.assignee !== undefined && updates.assignee !== null) {
+    const team = await getTeamById(task.team.toString());
+    if (!isTeamMember(team, updates.assignee)) {
+      throw new AppError("Assignee must be a member of the task's team", 400);
+    }
   }
+
+  Object.assign(task, updates);
+  await task.save();
   return task;
+}
+
+export async function listTasksAssignedToUser(userId: string) {
+  return Task.find({ assignee: userId }).sort({ createdAt: -1 });
 }
 
 export async function deleteTask(taskId: string) {

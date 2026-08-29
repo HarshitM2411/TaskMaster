@@ -35,3 +35,8 @@ export const deleteTaskHandler = asyncHandler(async (req: Request, res: Response
   await taskService.deleteTask(req.params.taskId);
   res.status(200).json({ success: true, message: 'Task deleted' });
 });
+
+export const getMyTasksHandler = asyncHandler(async (req: Request, res: Response) => {
+  const tasks = await taskService.listTasksAssignedToUser(req.user!.id);
+  res.status(200).json({ success: true, data: { tasks } });
+});
