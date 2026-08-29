@@ -239,7 +239,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 11 — Attachments on Tasks
-**Status:** Not started
+**Status:** Done — verified: multipart upload via multer works, file lands correctly in `uploads/` (gitignored), metadata stored in DB, listing works, uploader-only delete rule enforced (403 for others), file correctly removed from disk on delete.
 
 **Goal:** Team members can upload a file attachment to a task.
 

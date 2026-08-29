@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/authenticate';
 import { requireTaskAccess } from '../middleware/authorize';
+import { upload } from '../middleware/upload';
 import { getTaskHandler, updateTaskHandler, deleteTaskHandler } from '../controllers/task.controller';
 import { addCommentHandler, getCommentsHandler } from '../controllers/comment.controller';
+import { uploadAttachmentHandler, getAttachmentsHandler } from '../controllers/attachment.controller';
 
 const router = Router();
 
@@ -14,5 +16,8 @@ router.delete('/:taskId', requireTaskAccess, deleteTaskHandler);
 
 router.post('/:taskId/comments', requireTaskAccess, addCommentHandler);
 router.get('/:taskId/comments', requireTaskAccess, getCommentsHandler);
+
+router.post('/:taskId/attachments', requireTaskAccess, upload.single('file'), uploadAttachmentHandler);
+router.get('/:taskId/attachments', requireTaskAccess, getAttachmentsHandler);
 
 export default router;
