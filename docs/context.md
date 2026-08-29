@@ -123,7 +123,7 @@ Build all **core features** end-to-end first. Optional extensions (real-time not
 | 8 | Task filtering, sorting, searching | **Done** |
 | 9 | Task assignment within teams | **Done** |
 | 10 | Comments on tasks | **Done** |
-| 11 | Attachments on tasks (file upload handling) | Pending |
+| 11 | Attachments on tasks (file upload handling) | **Done** |
 | 12 | Validation (folded into each phase above) & error-handling middleware | Pending |
 | 13 | Manual API testing setup (Postman/Thunder Client collection) | Pending |
 | 14 (optional) | Real-time notifications (WebSockets/SSE) | Deferred — after core phases 4-13 |
