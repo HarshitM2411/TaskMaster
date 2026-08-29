@@ -136,7 +136,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 6 — Team Model & Membership
-**Status:** Not started
+**Status:** Done — verified: create team (owner auto-added as member), member can view team, non-member gets 403, non-owner member is forbidden from adding members (owner-only rule enforced at service layer). Also fixed a critical MONGO_URI missing-db-name bug and zombie dev-server processes along the way — see `revision.md` §8-9.
 
 **Goal:** Users can create teams and add/remove members. This must come before tasks, since tasks are always scoped to a team.
 

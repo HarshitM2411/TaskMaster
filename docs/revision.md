@@ -148,4 +148,22 @@ userSchema.pre('save', async function () {
 
 ---
 
+## 8. MongoDB connection string without a database name silently defaults to `test`
+
+A connection string like `mongodb+srv://user:pass@cluster.mongodb.net/?appName=X` has **nothing between the host and the `?`** — no database name. When that happens, the MongoDB driver connects to a database literally named `test` instead of failing loudly. This caused two confusing symptoms:
+- Data went into `test.users` instead of our intended `taskmaster.users`.
+- A **leftover unique index on a `username` field** (from an unrelated earlier experiment on the same Atlas cluster) already existed in `test.users`. Since our schema has no `username` field, every insert implicitly has `username: undefined`, and the second such document collides with the first on that stale unique index → `E11000 duplicate key error ... dup key: { username: null }`.
+
+**Fix:** always include the database name explicitly in the path: `.../taskmaster?appName=X`. Lesson: a missing database name is a silent failure mode worth double-checking early, since the app still "works" (connects, no error) — it just quietly uses the wrong database.
+
+## 9. Killing a dev server process — the shell PID may not be the real process
+
+`npm run dev` runs `tsx watch src/server.ts`. This spawns a **chain of processes**: `npm` → `tsx watch` (the file watcher) → an actual `node` process running the server. Killing only the top-level reported PID (e.g. via `Stop-Process`) doesn't necessarily kill the nested child processes on Windows — they can keep running as orphaned "zombies," still holding the port and still using whatever environment variables were loaded when *they* started (so editing `.env` and "restarting" doesn't actually take effect if the old process is still alive underneath).
+
+Symptom this caused: after fixing the `MONGO_URI`, requests kept behaving as if the *old* value was still active — because a zombie process from an earlier run was still bound to port 5000, unaffected by the `.env` edit or by killing the wrapper PID.
+
+**Fix:** find and kill by matching the actual command line / project path (e.g. `Get-CimInstance Win32_Process | Where-Object CommandLine -like "*TaskMaster*"`) rather than trusting a single reported PID, especially after any `.env` change that requires a true restart.
+
+---
+
 *(This file will keep growing as we cover more concepts in later phases — filtering/sorting query building, authorization middleware design, file upload handling, validation schemas, etc.)*
