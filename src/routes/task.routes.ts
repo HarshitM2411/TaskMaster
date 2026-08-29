@@ -5,16 +5,19 @@ import { upload } from '../middleware/upload';
 import { getTaskHandler, updateTaskHandler, deleteTaskHandler } from '../controllers/task.controller';
 import { addCommentHandler, getCommentsHandler } from '../controllers/comment.controller';
 import { uploadAttachmentHandler, getAttachmentsHandler } from '../controllers/attachment.controller';
+import { validate } from '../middleware/validate';
+import { updateTaskSchema } from '../validation/task.schema';
+import { addCommentSchema } from '../validation/comment.schema';
 
 const router = Router();
 
 router.use(authenticate);
 
 router.get('/:taskId', requireTaskAccess, getTaskHandler);
-router.patch('/:taskId', requireTaskAccess, updateTaskHandler);
+router.patch('/:taskId', requireTaskAccess, validate(updateTaskSchema), updateTaskHandler);
 router.delete('/:taskId', requireTaskAccess, deleteTaskHandler);
 
-router.post('/:taskId/comments', requireTaskAccess, addCommentHandler);
+router.post('/:taskId/comments', requireTaskAccess, validate(addCommentSchema), addCommentHandler);
 router.get('/:taskId/comments', requireTaskAccess, getCommentsHandler);
 
 router.post('/:taskId/attachments', requireTaskAccess, upload.single('file'), uploadAttachmentHandler);

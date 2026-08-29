@@ -177,4 +177,35 @@ Our own `AppError` carries `statusCode`, but errors thrown by **Mongoose itself*
 
 ---
 
+## 11. Zod validation middleware — catching bad input before it reaches the database
+
+Mongoose schema validation (`required`, `enum`, etc.) only runs once a query actually reaches MongoDB — and its error messages are generic ("Path `email` is required"). A `validate(schema)` middleware factory using **Zod** runs *before* the controller/service even executes:
+
+```typescript
+export function validate(schema: ZodType) {
+  return (req: Request, _res: Response, next: NextFunction) => {
+    const result = schema.safeParse(req.body);
+    if (!result.success) {
+      const details = result.error.issues.map((issue) => ({
+        field: issue.path.join('.'),
+        message: issue.message,
+      }));
+      const err = new AppError('Validation failed', 400);
+      (err as any).errors = details;
+      return next(err);
+    }
+    req.body = result.data; // replaced with the parsed/coerced/trimmed version
+    next();
+  };
+}
+```
+
+Key ideas:
+- `schema.safeParse()` (vs `.parse()`) never throws — it returns a `{ success, data }` or `{ success: false, error }` object, which fits our `asyncHandler`-free synchronous middleware style cleanly.
+- Reassigning `req.body = result.data` means downstream code gets the **cleaned** version (trimmed strings, lowercased email, etc.) — validation and normalization happen in one pass.
+- The middleware is generic — one function, reused for every route by just passing a different schema (`validate(registerSchema)`, `validate(createTaskSchema)`, etc.), each defined once in `src/validation/*.schema.ts`.
+- `errorHandler` was extended to spread an optional `errors` array onto the JSON response, so field-level messages (e.g. `{ field: "email", message: "Must be a valid email address" }`) reach the client alongside the generic message.
+
+---
+
 *(This file will keep growing as we cover more concepts in later phases — filtering/sorting query building, authorization middleware design, file upload handling, validation schemas, etc.)*
