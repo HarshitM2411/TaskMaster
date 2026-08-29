@@ -70,7 +70,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 3 — MongoDB Connection
-**Status:** Not started
+**Status:** Done — verified: console shows "MongoDB connected successfully" followed by "Server is running on port 5000".
 
 **Goal:** The app connects to MongoDB Atlas on startup, before accepting requests.
 
