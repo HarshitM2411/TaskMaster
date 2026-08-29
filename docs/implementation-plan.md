@@ -179,7 +179,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 8 — Task Filtering, Sorting, Searching
-**Status:** Not started
+**Status:** Done — verified: `?status=open` filters correctly, `?search=bug` matches both title and description (case-insensitive, regex-escaped), `?sortBy=title&order=asc` sorts correctly, pagination metadata (`total`, `page`, `limit`, `totalPages`) included in response.
 
 **Goal:** `GET /api/teams/:teamId/tasks` supports query params for practical list views.
 
