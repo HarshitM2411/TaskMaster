@@ -284,7 +284,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 13 — Manual API Testing Setup
-**Status:** Not started
+**Status:** Done — built `scripts/e2e-test.ps1` instead of a Postman collection (faster to author and re-run given the deadline). Covers the full user-story chain in one run: register (owner/member/outsider) → login → get profile → create team → add member → outsider denied team access (403) → create task → filter → search → assign to member → member sees it in "my tasks" → update status → add comment → list comments → non-author denied comment delete (403) → outsider denied task access (403) → invalid registration rejected (400) → remove member → removed member loses task access (403) → delete task. **Result: 22/22 checks passed.** Re-run anytime with `powershell -ExecutionPolicy Bypass -File scripts/e2e-test.ps1` while the dev server is running.
 
 **Goal:** A reusable Postman (or Thunder Client) collection covering the full API, and a documented end-to-end walkthrough.
 

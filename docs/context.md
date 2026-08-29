@@ -125,7 +125,7 @@ Build all **core features** end-to-end first. Optional extensions (real-time not
 | 10 | Comments on tasks | **Done** |
 | 11 | Attachments on tasks (file upload handling) | **Done** |
 | 12 | Validation (folded into each phase above) & error-handling middleware | **Done** |
-| 13 | Manual API testing setup (Postman/Thunder Client collection) | Pending |
+| 13 | Manual API testing setup (Postman/Thunder Client collection) | **Done** — automated PowerShell E2E script (`scripts/e2e-test.ps1`) instead of Postman, given time constraints |
 | 14 (optional) | Real-time notifications (WebSockets/SSE) | Deferred — after core phases 4-13 |
 | 15 (optional) | AI-generated task descriptions | Deferred — after core phases 4-13 |
 
