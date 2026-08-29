@@ -122,7 +122,7 @@ Build all **core features** end-to-end first. Optional extensions (real-time not
 | 7 | Task model + CRUD endpoints (scoped to a team) | **Done** |
 | 8 | Task filtering, sorting, searching | **Done** |
 | 9 | Task assignment within teams | **Done** |
-| 10 | Comments on tasks | Pending |
+| 10 | Comments on tasks | **Done** |
 | 11 | Attachments on tasks (file upload handling) | Pending |
 | 12 | Validation (folded into each phase above) & error-handling middleware | Pending |
 | 13 | Manual API testing setup (Postman/Thunder Client collection) | Pending |

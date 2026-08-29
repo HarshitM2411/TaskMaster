@@ -219,7 +219,7 @@ Status legend: `Not started` / `In progress` / `Done`
 ---
 
 ## Phase 10 — Comments on Tasks
-**Status:** Not started
+**Status:** Done — verified: team members can add/list comments via `requireTaskAccess`; deletion rule (author-only) enforced — non-author gets 403, author succeeds.
 
 **Goal:** Team members can discuss a task via comments.
 

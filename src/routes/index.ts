@@ -3,6 +3,7 @@ import authRoutes from './auth.routes';
 import userRoutes from './user.routes';
 import teamRoutes from './team.routes';
 import taskRoutes from './task.routes';
+import commentRoutes from './comment.routes';
 
 const router = Router();
 
@@ -10,5 +11,6 @@ router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/teams', teamRoutes);
 router.use('/tasks', taskRoutes);
+router.use('/comments', commentRoutes);
 
 export default router;
