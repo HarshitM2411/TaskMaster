@@ -245,4 +245,20 @@ io.to(userId).emit(event, payload); // from anywhere else in the app
 
 ---
 
-*(This file will keep growing as we cover more concepts in later phases — AI integration, etc.)*
+## 13. AI-generated descriptions — provider-compatible SDKs, and "reasoning model" token budgets
+
+**Groq key, OpenAI SDK.** The API key we're using starts with `gsk_`, which is Groq's format, not OpenAI's (`sk-...`). Groq deliberately exposes an **OpenAI-compatible** API — same request/response JSON shape — at a different base URL. That means we don't need a separate Groq SDK; we just point the official `openai` npm package at Groq's endpoint instead:
+```typescript
+new OpenAI({ apiKey: env.groqApiKey, baseURL: 'https://api.groq.com/openai/v1' })
+```
+This is a common pattern across many LLM providers (Groq, Together, Fireworks, local Ollama, etc.) — "OpenAI-compatible" has become a de facto standard API shape, decoupling the *client library* you use from the *actual provider* serving the request.
+
+**Not all models on a provider are valid — check first.** Hardcoding a model name (e.g. `llama-3.1-8b-instant`) failed with `404 ... does not exist`, because providers frequently deprecate/rename models. Calling the `/models` endpoint (or checking provider docs) first avoids guessing.
+
+**Reasoning models "think" using part of your token budget.** `openai/gpt-oss-20b` is a *reasoning* model — before writing the final answer, it generates an internal `reasoning` trace (visible in the response as `message.reasoning`, separate from `message.content`). Both count against `max_tokens`. With `max_tokens: 150`, the model sometimes spent the entire budget on reasoning and returned `content: ""` (empty) — an intermittent-looking failure that was actually deterministic once you understand where the tokens went. Fix: give enough headroom (`max_tokens: 400`) for both the reasoning trace and the actual short answer.
+
+**Debugging AI integrations: go through your own code, not raw `curl` with the secret.** Rather than crafting a manual request with the raw API key, we added a temporary `console.log` of the full response inside our own `ai.service.ts` and triggered it through the app's own `/tasks` endpoint we were already testing — same result, without ever needing to handle the secret key outside of `.env`.
+
+---
+
+*(This file will keep growing as we cover more concepts, if there's time — otherwise this is the final entry for this build.)*

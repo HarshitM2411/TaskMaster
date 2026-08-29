@@ -127,7 +127,7 @@ Build all **core features** end-to-end first. Optional extensions (real-time not
 | 12 | Validation (folded into each phase above) & error-handling middleware | **Done** |
 | 13 | Manual API testing setup (Postman/Thunder Client collection) | **Done** — automated PowerShell E2E script (`scripts/e2e-test.ps1`) instead of Postman, given time constraints |
 | 14 (optional) | Real-time notifications (WebSockets/SSE) | **Done** |
-| 15 (optional) | AI-generated task descriptions | Deferred — after core phases 4-13 |
+| 15 (optional) | AI-generated task descriptions | **Done** |
 
 > **Note:** Order corrected from the original draft — Team/membership must exist before Task, since every Task is created within a Team (`team` is a required reference on the Task model, and task creation routes are nested under `/api/teams/:teamId/tasks`). See `implementation-plan.md` for the fully detailed, step-by-step breakdown of each phase.
 
