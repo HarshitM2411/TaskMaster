@@ -1,8 +1,14 @@
 import type { Server as HttpServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
+import { env } from '../config/env';
 import { verifyToken } from '../utils/jwt';
 
 let io: SocketIOServer | null = null;
+
+const corsOrigin =
+  env.corsOrigin === '*'
+    ? true
+    : env.corsOrigin.split(',').map((origin) => origin.trim());
 
 /**
  * Sets up Socket.IO on top of the existing HTTP server. Each authenticated socket
@@ -12,7 +18,7 @@ let io: SocketIOServer | null = null;
  */
 export function initSocket(httpServer: HttpServer) {
   io = new SocketIOServer(httpServer, {
-    cors: { origin: '*' },
+    cors: { origin: corsOrigin },
   });
 
   io.use((socket: Socket, next) => {

@@ -23,4 +23,12 @@ const attachmentSchema = new Schema<IAttachment>(
   { timestamps: true }
 );
 
+attachmentSchema.set('toJSON', {
+  transform: (_doc, ret: any) => {
+    ret.downloadUrl = `/api/attachments/${ret._id}/download`;
+    delete ret.filePath;
+    return ret;
+  },
+});
+
 export const Attachment: Model<IAttachment> = model<IAttachment>('Attachment', attachmentSchema);

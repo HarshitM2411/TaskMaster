@@ -11,7 +11,7 @@ import {
 import { createTaskHandler, listTeamTasksHandler } from '../controllers/task.controller';
 import { validate } from '../middleware/validate';
 import { createTeamSchema, addMemberSchema } from '../validation/team.schema';
-import { createTaskSchema } from '../validation/task.schema';
+import { createTaskSchema, listTasksQuerySchema } from '../validation/task.schema';
 
 const router = Router();
 
@@ -24,6 +24,6 @@ router.post('/:teamId/members', requireTeamMember, validate(addMemberSchema), ad
 router.delete('/:teamId/members/:userId', requireTeamMember, removeMemberHandler);
 
 router.post('/:teamId/tasks', requireTeamMember, validate(createTaskSchema), createTaskHandler);
-router.get('/:teamId/tasks', requireTeamMember, listTeamTasksHandler);
+router.get('/:teamId/tasks', requireTeamMember, validate(listTasksQuerySchema, 'query'), listTeamTasksHandler);
 
 export default router;

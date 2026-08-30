@@ -1,6 +1,9 @@
 import { Request, Response } from 'express';
+import fs from 'fs';
 import { asyncHandler } from '../utils/asyncHandler';
 import { AppError } from '../utils/AppError';
+import { sanitizeFileName } from '../middleware/upload';
+import { docId, routeParam } from '../utils/request';
 import * as attachmentService from '../services/attachment.service';
 
 export const uploadAttachmentHandler = asyncHandler(async (req: Request, res: Response) => {
@@ -9,25 +12,33 @@ export const uploadAttachmentHandler = asyncHandler(async (req: Request, res: Re
   }
 
   const attachment = await attachmentService.addAttachment(
-    req.params.taskId,
+    routeParam(req.params.taskId),
     {
-      fileName: req.file.originalname,
+      fileName: sanitizeFileName(req.file.originalname),
       filePath: req.file.path,
       mimeType: req.file.mimetype,
       size: req.file.size,
     },
-    req.user!.id
+    docId(req.user!)
   );
 
   res.status(201).json({ success: true, data: { attachment } });
 });
 
 export const getAttachmentsHandler = asyncHandler(async (req: Request, res: Response) => {
-  const attachments = await attachmentService.getAttachmentsForTask(req.params.taskId);
+  const attachments = await attachmentService.getAttachmentsForTask(routeParam(req.params.taskId));
   res.status(200).json({ success: true, data: { attachments } });
 });
 
 export const deleteAttachmentHandler = asyncHandler(async (req: Request, res: Response) => {
-  await attachmentService.deleteAttachment(req.params.attachmentId, req.user!.id);
+  await attachmentService.deleteAttachment(routeParam(req.params.attachmentId), docId(req.user!));
   res.status(200).json({ success: true, message: 'Attachment deleted' });
+});
+
+export const downloadAttachmentHandler = asyncHandler(async (req: Request, res: Response) => {
+  const attachment = req.attachment!;
+  if (!fs.existsSync(attachment.filePath)) {
+    throw new AppError('File is no longer available', 404);
+  }
+  res.download(attachment.filePath, attachment.fileName);
 });
