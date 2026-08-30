@@ -395,30 +395,6 @@ The e2e script creates throwaway users (random email suffix) and expects **22** 
 
 ---
 
-## Implementation phases (what we shipped, in order)
-
-We implemented teams **before** tasks, because every task requires a `team` reference.
-
-1. **Project init** — npm, TypeScript, folder skeleton, `.gitignore`, env files, git  
-2. **Express bootstrap** — helmet, cors, JSON, `/api/health`, 404 + error middleware  
-3. **MongoDB** — `connectDB()` before `listen`; fail fast if `MONGO_URI` / `JWT_SECRET` missing  
-4. **Auth** — User model, register/login/logout, profile  
-5. **Auth middleware** — JWT + `req.user`  
-6. **Teams** — create, list, members, `requireTeamMember`  
-7. **Task CRUD** — nested create/list + flat get/patch/delete  
-8. **Filter / search / sort / pagination**  
-9. **Assignment** + “my tasks”  
-10. **Comments**  
-11. **Attachments** (multer)  
-12. **Zod** on write routes + consistent errors  
-13. **E2E script** (instead of a Postman collection)  
-14. **Socket.IO notifications**  
-15. **Groq AI descriptions**  
-
-Hardening after review: JWT failures as 401, production-safe 500s, Multer → 400, cascade delete on tasks, MIME whitelist + sanitized names, hidden `filePath` + download route, query validation, pagination cap, explicit CORS, TypeScript `node16` module settings.
-
----
-
 ## Security notes
 
 - `.env` is gitignored. Never commit Atlas passwords, JWT secrets, or Groq keys.
