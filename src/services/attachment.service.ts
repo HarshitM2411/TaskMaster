@@ -18,6 +18,14 @@ export async function addAttachment(taskId: string, fileMeta: FileMeta, uploader
   return attachment;
 }
 
+export async function getAttachmentById(attachmentId: string) {
+  const attachment = await Attachment.findById(attachmentId);
+  if (!attachment) {
+    throw new AppError('Attachment not found', 404);
+  }
+  return attachment;
+}
+
 export async function getAttachmentsForTask(taskId: string) {
   return Attachment.find({ task: taskId }).sort({ createdAt: -1 });
 }

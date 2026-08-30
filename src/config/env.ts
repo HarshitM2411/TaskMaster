@@ -17,5 +17,7 @@ export const env = {
     // Optional: only needed for the AI-generated-description feature. Not required at startup
     // so the whole server doesn't crash for a feature most of the app doesn't depend on —
     // the AI service itself throws a clear error if this is missing and someone tries to use it.
-    groqApiKey: process.env.GROQ_API_KEY || ''
+    groqApiKey: process.env.GROQ_API_KEY || '',
+    // Comma-separated origins, or "*" for any (dev default). Explicit so CORS is never an accidental no-arg wide open.
+    corsOrigin: process.env.CORS_ORIGIN || '*',
 };

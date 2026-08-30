@@ -6,5 +6,5 @@ export const createTeamSchema = z.object({
 });
 
 export const addMemberSchema = z.object({
-  userId: z.string().trim().min(1, 'userId is required'),
+  userId: z.string().regex(/^[a-fA-F0-9]{24}$/, 'userId must be a valid id'),
 });

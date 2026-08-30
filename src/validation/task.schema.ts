@@ -16,3 +16,14 @@ export const updateTaskSchema = z.object({
   status: z.enum(['open', 'in-progress', 'completed']).optional(),
   assignee: z.string().trim().nullable().optional(),
 });
+
+export const listTasksQuerySchema = z
+  .object({
+    status: z.enum(['open', 'in-progress', 'completed']).optional(),
+    search: z.string().optional(),
+    sortBy: z.enum(['createdAt', 'updatedAt', 'dueDate', 'title', 'status']).optional(),
+    order: z.enum(['asc', 'desc']).optional(),
+    page: z.coerce.number().int().positive().optional(),
+    limit: z.coerce.number().int().positive().max(100).optional(),
+  })
+  .passthrough();

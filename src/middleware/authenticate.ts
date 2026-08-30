@@ -12,7 +12,12 @@ export const authenticate = asyncHandler(async (req: Request, _res: Response, ne
   }
 
   const token = header.split(' ')[1];
-  const payload = verifyToken(token);
+  let payload;
+  try {
+    payload = verifyToken(token);
+  } catch {
+    throw new AppError('Not authenticated', 401);
+  }
 
   const user = await User.findById(payload.userId);
   if (!user) {

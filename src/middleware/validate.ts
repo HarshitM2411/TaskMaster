@@ -2,9 +2,10 @@ import { Request, Response, NextFunction } from 'express';
 import { ZodType } from 'zod';
 import { AppError } from '../utils/AppError';
 
-export function validate(schema: ZodType) {
+export function validate(schema: ZodType, source: 'body' | 'query' = 'body') {
   return (req: Request, _res: Response, next: NextFunction) => {
-    const result = schema.safeParse(req.body);
+    const input = source === 'query' ? { ...req.query } : req.body;
+    const result = schema.safeParse(input);
 
     if (!result.success) {
       const details = result.error.issues.map((issue) => ({
@@ -16,7 +17,9 @@ export function validate(schema: ZodType) {
       return next(err);
     }
 
-    req.body = result.data;
+    if (source !== 'query') {
+      req.body = result.data;
+    }
     next();
   };
 }

@@ -1,6 +1,7 @@
 import { User } from '../models/user.model';
 import { AppError } from '../utils/AppError';
 import { signToken } from '../utils/jwt';
+import { docId } from '../utils/request';
 
 interface RegisterInput {
   name: string;
@@ -20,7 +21,7 @@ export async function register(input: RegisterInput) {
   }
 
   const user = await User.create(input);
-  const token = signToken({ userId: user.id });
+  const token = signToken({ userId: docId(user) });
 
   return { user, token };
 }
@@ -36,6 +37,6 @@ export async function login(input: LoginInput) {
     throw new AppError('Invalid email or password', 401);
   }
 
-  const token = signToken({ userId: user.id });
+  const token = signToken({ userId: docId(user) });
   return { user, token };
 }

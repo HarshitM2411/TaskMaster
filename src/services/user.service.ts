@@ -14,7 +14,12 @@ export async function getProfile(userId: string) {
 }
 
 export async function updateProfile(userId: string, updates: UpdateProfileInput) {
-  const user = await User.findByIdAndUpdate(userId, updates, {
+  const $set: { name?: string } = {};
+  if (updates.name !== undefined) {
+    $set.name = updates.name;
+  }
+
+  const user = await User.findByIdAndUpdate(userId, { $set }, {
     new: true,
     runValidators: true,
   });

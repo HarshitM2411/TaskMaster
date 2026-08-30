@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/authenticate';
-import { deleteAttachmentHandler } from '../controllers/attachment.controller';
+import { requireAttachmentAccess } from '../middleware/authorize';
+import { deleteAttachmentHandler, downloadAttachmentHandler } from '../controllers/attachment.controller';
 
 const router = Router();
 
 router.use(authenticate);
 
-router.delete('/:attachmentId', deleteAttachmentHandler);
+router.get('/:attachmentId/download', requireAttachmentAccess, downloadAttachmentHandler);
+router.delete('/:attachmentId', requireAttachmentAccess, deleteAttachmentHandler);
 
 export default router;

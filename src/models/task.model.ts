@@ -31,4 +31,7 @@ const taskSchema = new Schema<ITask>(
   { timestamps: true }
 );
 
+taskSchema.index({ team: 1, createdAt: -1 });
+taskSchema.index({ assignee: 1 });
+
 export const Task: Model<ITask> = model<ITask>('Task', taskSchema);
